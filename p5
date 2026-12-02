@@ -1,0 +1,74 @@
+Prerequisite:
+!java -version
+import sys
+import pyspark
+print("Python version:", sys.version)
+print("PySpark version:", pyspark.__version__)
+from pyspark.sql import SparkSession
+from pyspark import SparkContext
+spark = SparkSession.builder \
+.appName("SparkPracticals") \
+.getOrCreate()
+sc = spark.sparkContext
+print("Spark version:", spark.version)
+print("Scala version:",
+spark._jvm.scala.util.Properties.versionNumberString())
+
+code:
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, avg, max, min, count
+
+spark= SparkSession.builder.appName("DataFrameSQLPracitcal").getOrCreate()
+
+data = [
+    (1, "Kanna", "Data Analyst", 40000),
+    (2, "Sid", "Security Analyst", 45000),
+    (3, "Chitra", "Web developer", 35000),
+    (4, "Khushi", "Finanace", 30000),
+    (5, "Sneha", "IT", 50000),
+    (6, "Neha", "IT", 42000)
+]
+columns = ["id", "name", "department", "salary"]
+
+#create Data Frame
+df = spark.createDataFrame(data, columns)
+print("Original Dataframe:")
+df.show()
+
+#Register a temp SQL view
+df.createOrReplaceTempView("employees")
+print("Employees with salary greater than 45000:")
+
+spark.sql("""
+SELECT name, department, salary
+FROM employees
+WHERE salary > 45000
+ORDER BY salary DESC
+""").show()
+
+print("Avergaeg salary by department using SQL:")
+
+spark.sql("""
+SELECT department,
+          COUNT(*) AS employee_count,
+          ROUND(AVG(salary), 2) AS average_salary
+FROM employees
+GROUP BY department
+ORDER BY average_salary DESC
+""").show()
+
+# SQL-style DataFrame functions
+print("Employees in the IT department:")
+
+df.filter(col("department") == "IT").select(
+    "name", "salary"
+).show()
+
+print("Salary summary by department using DataFrame functions:")
+
+df.groupBy("department").agg(
+    count("*").alias("employee_count"),
+    avg("salary").alias("average_salary"),
+    min("salary").alias("minimum_salary"),
+    max("salary").alias("maximum_salary")
+).orderBy(col("average_salary").desc()).show()
