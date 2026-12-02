@@ -1,0 +1,9 @@
+Installation of Spark
+install JDK - open system variable: JAVA_HOME
+install Apache Spark: SPARK_HOME
+install Scala3.3.1: %SPARK_HOME%\bin
+install python 3.12.10: 
+
+set SPARK_LOCAL_HOSTNAME=localhost set
+SPARK_LOCAL_IP=127.0.0.1
+pyspark --master local[*] --conf spark.driver.host=127.0.0.1 --conf spark.driver.bindAddress=127.0.0.1
