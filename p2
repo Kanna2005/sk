@@ -1,0 +1,23 @@
+#Use this command:
+set PYSPARK_PYTHON=python
+set PYSPARK_DRIVER_PYTHON=python
+set SPARK_LOCAL_HOSTNAME=localhost
+set SPARK_LOCAL_IP=127.0.0.1
+pyspark --master local[*] --conf spark.driver.host=127.0.0.1 --conf spark.driver.bindAddress=127.0.0.1
+
+code:
+from pyspark import SparkContext
+
+data = [1, 2, 3, 4, 5]
+
+sc = SparkContext.getOrCreate()
+
+rdd = sc.parallelize(data)
+
+squaredRDD = rdd.map(lambda x : x * x)
+
+print("SqauredRDD:", squaredRDD.take(5))
+
+result = sqauredRDD.reduce(lambda x, y: x + y)
+
+print("Result:", result)
