@@ -1,0 +1,40 @@
+# Prerequisite:
+
+!java -version
+
+import sys
+import pyspark
+
+print("Python version:", sys.version)
+print("PySpark version:", pyspark.__version__)
+
+from pyspark.sql import SparkSession
+from pyspark import SparkContext
+
+spark = SparkSession.builder \
+.appName("SparkPracticals") \
+.getOrCreate()
+sc = spark.sparkContext
+print("Spark version:", spark.version)
+print("Scala version:",
+
+spark._jvm.scala.util.Properties.versionNumberString())
+
+code:
+#create an RDD
+data = [1, 2, 3, 4, 5]
+rdd = sc.parallelize(data)
+print("RDD elements:", rdd.collect)
+
+# Apply map() to sqaure each element
+squaredRDD = rdd.map(lambda x: x * x)
+print("Squared RDD:", squaredRDD.collect())
+
+#Calc the sum using reduce()
+result = squaredRDD.reduce(lambda x,y: x+y)
+print("Sum of squared numbers:", result)
+
+#Cache the RDD
+squaredRDD.cache()
+print("Cache RDD:", squaredRDD.collect())
+print("Is caches:", squaredRDD.is_cached)
