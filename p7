@@ -1,0 +1,71 @@
+%pip install pyspark==4.2.0
+
+#Prerequisite
+
+!java -version
+import sys
+import pyspark
+print("Python version:", sys.version)
+print("PySpark version:", pyspark.__version__)
+from pyspark.sql import SparkSession
+from pyspark import SparkContext
+spark = SparkSession.builder \
+.appName("SparkPracticals") \
+.getOrCreate()
+sc = spark.sparkContext
+print("Spark version:", spark.version)
+print("Scala version:",
+spark._jvm.scala.util.Properties.versionNumberString())
+
+Code:
+from pyspark import SparkContext
+
+# Create SparkContext
+sc = SparkContext.getOrCreate()
+
+# Movie ID to movie name lookup table
+movieNames = {
+    1: "Toy Story (1995)",
+    2: "Jumanji (1995)",
+    3: "Grumpier Old Men (1995)",
+    4: "Waiting to Exhale (1995)",
+    5: "Father of the Bride Part II (1995)"
+}
+
+# Sample rating records: (userID, movieID, rating)
+ratings = [
+    (101, 1, 4.0),
+    (102, 2, 3.5),
+    (101, 3, 4.5),
+    (103, 1, 5.0),
+    (102, 5, 3.0),
+    (104, 4, 4.0)
+]
+
+# Create RDD from ratings
+ratingsRDD = sc.parallelize(ratings)
+
+# Broadcast the lookup dictionary to worker nodes
+movieNamesBroadcast = sc.broadcast(movieNames)
+
+# Replace movie IDs with movie names using broadcast value
+movieRatings = ratingsRDD.map(
+    lambda record: (
+        record[0],
+        movieNamesBroadcast.value.get(record[1], "Unknown Movie"),
+        record[2]
+    )
+)
+
+# Display movie ratings
+for record in movieRatings.collect():
+    print("User ID: {}, Movie: {}, Rating: {}".format(
+        record[0], record[1], record[2]
+    ))
+
+# Inspect the broadcast lookup table
+print(
+    "\nBroadcast lookup available:",
+    len(movieNamesBroadcast.value),
+    "movies"
+)
